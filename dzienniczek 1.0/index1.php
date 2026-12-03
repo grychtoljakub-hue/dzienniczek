@@ -1,15 +1,14 @@
 <?php
-require 'vendor/autoload.php';
 
 use Dompdf\Dompdf;
 use Dompdf\Options;
 
 $pdo = new PDO(
-'mysql:host=localhost;dbname=twoja_baza;charset=utf8mb4',
-'uzytkownik',
+'pgsql:host=localhost;dbname=praktyki;charset=utf8mb4',
+'postgres','admin'
 );
 
-$uzytkownicy = $pdo->query("SELECT DISTINCT uzytkownik FROM dane")->fetchAll(PDO::FETCH_COLUMN);
+$uzytkownicy = $pdo->query("SELECT DISTINCT imie,id_user FROM prac")->fetchAll(PDO::FETCH_ASSOC);
     
 
 ?>
@@ -48,9 +47,6 @@ $uzytkownicy = $pdo->query("SELECT DISTINCT uzytkownik FROM dane")->fetchAll(PDO
     <section class="formularz" id="formularz">
         <h2>wybierz swojego wojownika</h2>
 
-
-<div class="formularz" id="formularz">
-
     
 <form method="POST">
 
@@ -61,12 +57,12 @@ $uzytkownicy = $pdo->query("SELECT DISTINCT uzytkownik FROM dane")->fetchAll(PDO
 
         <?php
         foreach ($uzytkownicy as $uzytkownik) {
-            echo '<option value="' . htmlspecialchars($uzytkownik) . '">';
-            echo htmlspecialchars($uzytkownik);
-            echo '</option>';
+            echo "<option value='".$uzytkownik['id_user']."'>";
+            echo $uzytkownik['imie'];
+            echo "</option>";
         }
         ?>
-
+<option value="all">Wszyscy</option>
     </select>
 
     <br><br>
@@ -87,21 +83,6 @@ $uzytkownicy = $pdo->query("SELECT DISTINCT uzytkownik FROM dane")->fetchAll(PDO
 
 </form>
 
-<?php
-
-if (isset($_POST['uzytkownik'])) {
-    echo "Wybrany użytkownik: " .
-    htmlspecialchars($_POST['uzytkownik']);
-
-    echo "<br>Data od: " .
-    htmlspecialchars($_POST['data_od']);
-
-    echo "<br>Data do: " .
-    htmlspecialchars($_POST['data_do']);
-}
-
-?>
-</div>
     </section>
 
     <div class="wynik" id="miejsca" style="display: none;">
@@ -116,7 +97,7 @@ if (isset($_POST['uzytkownik'])) {
         <p>Autorzy fk jj jg hcz © 2026</p>
     </footer>
     <?php
-    
+    if (isset($_POST['akcja']) && $_POST['akcja'] === 'szukaj') {
         $uzytkownik = $_POST['uzytkownik'];
         $od = $_POST['od'];
         $do = $_POST['do'];
@@ -151,7 +132,9 @@ $options->set('defaultFont', 'DejaVu Sans');
 $dompdf = new \Dompdf\Dompdf($options);
 $dompdf->loadHtml($html);
 $dompdf->setPaper('A4', 'portrait');
-$dompdf->render();
+$dompdf->render();   
+};
+
 
 $pdo = NULL;
     ?>
